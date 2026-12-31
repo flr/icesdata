@@ -5,14 +5,18 @@
 \alias{lenSamples}
 \alias{lenSamples-method}
 \alias{lenSamples,FLStock-method}
+\alias{lenSamples,FLStock,FLPar-method}
 \title{lenSamples}
 \usage{
-lenSamples(object, par, n, ...)
+lenSamples(object, invALK, n = 300, ...)
+
+\S4method{lenSamples}{FLStock,FLPar}(object, invALK, n = 300, bin = 0.5, cv = 0.1, ...)
 }
 \arguments{
 \item{object}{\code{FLStock} object with catch data}
 
-\item{par}{\code{FLPar} object with life history parameters (linf, k, l50)}
+\item{invALK}{\code{FLPar} object with life history parameters (\code{linf}, and
+\code{a}, \code{b} for weight to length)}
 
 \item{n}{Numeric. Sample size for length frequencies}
 
@@ -20,14 +24,16 @@ lenSamples(object, par, n, ...)
 
 \item{bin}{Numeric. Length bin width (default: 0.5)}
 
-\item{extendToLinf}{Logical. Extend length bins to Linf * 1.1 (default: TRUE)}
+\item{cv}{Numeric. CV of length at age (default: 0.1)}
 }
 \value{
 \code{FLQuant} with length frequency data
 }
 \description{
 Generates length frequency samples from an FLStock operating model.
-Converts catch-at-age to length frequencies using inverse age-length keys.
+Mean length at age comes from the catch weights of each year. The key and the
+sampling are \code{FLCore::invALK} and \code{FLCore::lenSamples}. Other inputs
+go straight to \code{FLCore::lenSamples}.
 }
 \details{
 Generate Length Samples from Operating Model

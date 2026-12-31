@@ -423,26 +423,6 @@ setGeneric("addBenchmark", function(object, ...) {
 })
 
 
-#' Inverse Age-Length Key
-#'
-#' @description
-#' Generic function for inverse age-length key analysis
-#'
-#' @param object An object containing length data
-#' @param model Growth model function (default: NULL, will use vonbert from FLife if available)
-#' @param age Age vector
-#' @param cv Coefficient of variation (default: 0.1)
-#' @param lmax Maximum length multiplier (default: 1.2)
-#' @param bin Length bin size (default: 1)
-#' @param max Maximum age (default: ceiling(object["linf"]*lmax))
-#' @param reflen Reference length (optional)
-#' @param ... Additional arguments
-#'
-#' @export
-setGeneric("invALK", function(object, model=NULL, age, cv=0.1, lmax=1.2, bin=1, max=ceiling(object["linf"]*lmax), reflen=NULL, ...) {
-  standardGeneric("invALK")
-})
-
 #' Natural Mortality M1
 #'
 #' @description
@@ -520,37 +500,6 @@ setGeneric("calcPriors", function(object, ...) {
 #'   # eql <- FLBRP(...)
 #'   # calcPriors(eql)
 #' }
-
-#' @title properties 
-#' 
-#' @description Calculates additional reference points
-#'
-#' @param object an \code{FLBRP} object 
-#' 
-#' @return \code{FLPar} with estimates of MSY based reference points
-#'
-#' @seealso \code{\link{FLBRP},\link{refpts}}
-#'
-#' @export metrics
-#' @docType methods
-#' @rdname metrics
-#'
-#' 
-#' @examples
-#' \dontrun{
-#' 
-#' data(ple4brp)
-#' 
-#' fbar(ple4brp)=FLQuant(seq(0,c(refpts(ple4brp)["crash","harvest"]),length.out=101))
-#' refpts(ple4brp)=properties(ple4brp)
-#' 
-#' plot(ple4brp,ncol=2)
-#' }
-#' 
-setGeneric("properties", function(object, ...) {
-  standardGeneric("properties")
-})
-
 
 #' @title Calculate True Skill Statistic (TSS)
 #'
@@ -673,18 +622,6 @@ setGeneric("priors", function(object, ...) {
 #'   # eql <- FLBRP(...)
 #'   # priors(eql)
 #' }
-
-#' Leslie Matrix Analysis
-#'
-#' @description
-#' Generic function for Leslie matrix analysis
-#'
-#' @param object An object (typically an FLStock or FLBRP)
-#' @param fec Fecundity parameters
-#' @param ... Additional arguments
-#'
-#' @export
-setGeneric('leslie', function(object, fec, ...) standardGeneric('leslie'))
 
 #' Life-history and demographic covariates
 #'

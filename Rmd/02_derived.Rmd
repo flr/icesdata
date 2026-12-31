@@ -131,7 +131,7 @@ pe=mdply(names(ICESStocks), function(.id) {
   Fn<-function(stk,eq,stock=FLCore:::ssb){
           (stock(stk)%-%
           window(stock(stk)[,-1],end=dims(stk)$maxyear+1)-
-          catch(stk)%+%sp(stk,eq,stock))%/%stock(stk)}
+          catch(stk)%+%sp(stk,eq,metric=stock))%/%stock(stk)}
   
      rtn=try(Fn(ICESStocks[[.id]],eq[[.id]])) 
      if ("try-error"%in%is(rtn)) return(NULL) else 

@@ -1,8 +1,8 @@
 Package: icesdata
 Type: Package
 Title: ICES Age-Structured Stock Assessment Data and Utilities
-Version: 0.2.3
-Date: 2026-08-26
+Version: 0.2.4
+Date: 2026-12-31
 Authors@R: c(person("ICES", "Working Group", email = "ices@ices.dk", role = c("aut", "cre")), person("Your", "Name", email = "your.email@institution.org", role = "aut"))
 Description: Comprehensive package for ICES age-structured stock assessment data, 
     including utility functions for data processing, analysis, and visualization. 
@@ -14,10 +14,11 @@ LazyData: true
 RoxygenNote: 7.3.3
 Depends: 
     R (>= 4.0.0),
-    FLCore,
+    FLCore (>= 2.6.35),
     FLBRP,
     methods
 Imports: 
+    FLife,
     dplyr,
     ggplot2,
     plyr,
@@ -33,6 +34,5 @@ Suggests:
     knitr,
     rmarkdown,
     tidyr,
-    icesSAG,
-    FLife
+    icesSAG
 VignetteBuilder: knitr

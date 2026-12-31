@@ -3,13 +3,16 @@
 #' @title lenSamples
 #' 
 #' @description Generates length frequency samples from an FLStock operating model.
-#' Converts catch-at-age to length frequencies using inverse age-length keys.
+#' Mean length at age comes from the catch weights of each year. The key and the
+#' sampling are \code{FLCore::invALK} and \code{FLCore::lenSamples}. Other inputs
+#' go straight to \code{FLCore::lenSamples}.
 #' 
 #' @param object \code{FLStock} object with catch data
-#' @param par \code{FLPar} object with life history parameters (linf, k, l50)
+#' @param invALK \code{FLPar} object with life history parameters (\code{linf}, and
+#'   \code{a}, \code{b} for weight to length)
 #' @param n Numeric. Sample size for length frequencies
 #' @param bin Numeric. Length bin width (default: 0.5)
-#' @param extendToLinf Logical. Extend length bins to Linf * 1.1 (default: TRUE)
+#' @param cv Numeric. CV of length at age (default: 0.1)
 #' @param ... any additional arguments
 #' 
 #' @return \code{FLQuant} with length frequency data
@@ -29,35 +32,37 @@
 #' \dontrun{
 #' lsmps = lenSamples(om, par, n = 5000)
 #' }
-setGeneric('lenSamples', function(object, par, n, ...) standardGeneric('lenSamples'))
+setGeneric('lenSamples', function(object, invALK, n = 300, ...) standardGeneric('lenSamples'),
+           signature = c('object', 'invALK'))
 
-setMethod('lenSamples', signature(object = 'FLStock', par = 'FLPar', n = 'numeric'),
-  function(object, par, n, bin = 0.5, extendToLinf = TRUE, ...) {
-    
-    # Convert catch weight to length
-    cln = wt2len(catch.wt(object), par)
-    cln[is.na(cln)] = 0
-    
-    # Create inverse age-length key
-    iAlk = FLCandy:::invALK(cln, bin = bin)
-    iAlk[is.na(iAlk)] = 0
-    
-    # Ensure catch numbers are not NA
-    catch.n(object)[is.na(catch.n(object))] = 0
-    
-    # Generate length samples
-    lsmps = FLCandy:::lenSamp2(catch.n(object), iAlk, n = n)
-    
-    # Extend length bins to Linf * 1.1 if needed
-    if (extendToLinf && max(an(dimnames(lsmps)[[1]])) <= par["linf", drop = TRUE]) {
-      newDims = dimnames(lsmps)
-      binWidth = an(newDims[[1]][2]) - an(newDims[[1]][1])
-      newDims[[1]] = seq(an(newDims[[1]][1]), par["linf", drop = TRUE] * 1.1, binWidth)
-      newLsmps = FLQuant(1e-6, dimnames = newDims, units = units(lsmps))
-      newLsmps[dimnames(lsmps)[[1]], , , , ] = lsmps
-      lsmps = newLsmps
-    }
-    
-    return(lsmps)
+setMethod('lenSamples', signature(object = 'ANY', invALK = 'ANY'),
+  function(object, invALK, n = 300, ...) FLCore::lenSamples(object, invALK, n = n))
+
+#' @rdname lenSamples
+setMethod('lenSamples', signature(object = 'FLStock', invALK = 'FLPar'),
+  function(object, invALK, n = 300, bin = 0.5, cv = 0.1, ...) {
+
+    par = invALK
+    ctn = catch.n(object)
+    ctn[is.na(ctn)] = 0
+
+    # mean length at age from catch weight
+    len = FLife::wt2len(catch.wt(object), par)
+    len[is.na(len)] = 0
+
+    ages = an(dimnames(len)$age)
+    lmax = ceiling(1.2 * max(c(par["linf"]), c(len)))
+
+    # one key for each year and iteration, as weights change
+    smp = lapply(seq(dim(ctn)[6]), function(i)
+      lapply(seq(dim(ctn)[2]), function(y) {
+        alk = FLCore::invALK(par, model = function(age) c(iter(len, i)[, y]),
+                             age = ages, cv = cv, bin = bin, max = lmax)
+        FLCore::lenSamples(iter(ctn, i)[, y], alk, n = n)
+      }))
+
+    dmns = dimnames(ctn)
+    FLQuant(unlist(lapply(unlist(smp, recursive = FALSE), c)),
+            dimnames = list(len = dimnames(smp[[1]][[1]])$len, year = dmns$year,
+                            iter = dmns$iter))
   })
-

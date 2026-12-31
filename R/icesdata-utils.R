@@ -21,24 +21,14 @@
 #' @rdname ebiomass
 #' @export
 setMethod("ebiomass", signature(object="FLStock"),
-          function(object) {
-            sel   <- FLCore::harvest(object)
-            wt    <- FLCore::catch.wt(object) %*% sel %/% FLCore::fapex(sel)
-            eb.wt <- FLCore::qmax(wt, 0.000001)
-            
-            apply(eb.wt %*% FLCore::stock.n(object), 2:6, sum)
-          }) 
+          function(object) FLCore::exb(object))
 
 #' @rdname ebiomass
 #' @export
 setMethod("ebiomass", signature(object="FLBRP"),
-          function(object) {
-            sel   <- FLCore::harvest(object)
-            wt    <- FLCore::catch.wt(object) %*% sel %/% FLCore::fapex(sel)
-            eb.wt <- FLCore::qmax(wt, 0.000001)
-            
-            apply(eb.wt %*% FLCore::stock.n(object), 2:6, sum)
-          })
+          function(object)
+            ## exb() scales selectivity to mean F for FLBRP, but to its maximum for FLStock
+            FLCore::exb(object) %/% apply(FLCore::catch.sel(object), 2:6, max))
 
 
 #' Internal Function for Benchmark Extraction

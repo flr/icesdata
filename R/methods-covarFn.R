@@ -141,10 +141,9 @@ setMethod("leslie", signature(object = "FLBRP", fec = "missing"),
             fec = stock.n(object) %*% exp(-zspawn) %*%
               stock.wt(object) %*% mat(object)
 
-            mkL = getFromNamespace(".leslie", "FLCore")
             L = array(0, c(dim(fec)[1], dim(fec)[1], dim(fec)[6]))
             for (i in seq(dims(object)$iter))
-              L[, , i] = mkL(iter(survivors, i)[drop = TRUE],
-                             iter(fec, i)[drop = TRUE])
+              L[, , i] = leslie(iter(survivors, i)[drop = TRUE],
+                                iter(fec, i)[drop = TRUE])
             L
           })

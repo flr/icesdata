@@ -91,20 +91,6 @@
 #' @export
 #' 
 #' 
-# ab  {{{
-setMethod('ab', signature(x='FLSR', model='missing'),
-          function(x)
-          {
-            res <- x
-            model(res) <- sub('SV', '', SRModelName(model(x)))
-            params(res) <- ab(params(x), SRModelName(model(x)))
-            residuals(res) <- residuals(x)
-            fitted(res)    <- fitted(x)
-            ssb(res)    <- ssb(x)
-            
-            return(res)
-          }
-) # }}}
 
 dims.=function(x) unlist(dims(x))
 
@@ -172,7 +158,13 @@ setMethod("inRec", signature(object = "FLStock", nyr = "numeric"),
           }
 )
 
-setGeneric("survivors", function(object,sr,...) standardGeneric("survivors"))
+# FLCore::survivors() gives numbers at the start of the next year. The generic
+# falls through to it; only the FLQuant (mortality) method is added here.
+setGeneric("survivors", function(object, rec = NA, ...) standardGeneric("survivors"),
+           signature = "object")
+
+setMethod("survivors", signature(object = "ANY"),
+          function(object, rec = NA, ...) FLCore::survivors(object, rec))
 
 #' Survivorship from total mortality
 #'
@@ -182,8 +174,8 @@ setGeneric("survivors", function(object,sr,...) standardGeneric("survivors"))
 #' @export
 
 ## FLQuant method: at end of the year
-setMethod("survivors", signature(object="FLQuant", sr="missing"), 
-          function(object, ...) {
+setMethod("survivors", signature(object = "FLQuant"),
+          function(object, rec = NA, ...) {
   
   minyr =an(dims(object)["minyear"])
   maxage=an(dims(object)["max"])

@@ -1,18 +1,24 @@
 #' Surplus production along the equilibrium production curve
 #'
-#' @param stk An \code{FLStock}
-#' @param eq An \code{FLBRP}
-#' @param stock Function returning the stock metric (default \code{FLCore::ssb})
+#' A method for \code{FLCore::sp}. With an \code{FLStock} alone, FLCore
+#' returns surplus production from the change in biomass plus catch.
+#'
+#' @param stock An \code{FLStock}
+#' @param catch An \code{FLBRP}
+#' @param metric Function returning the stock metric (default \code{FLCore::ssb})
 #' @return An \code{FLQuant} of surplus production
+#' @rdname sp
 #' @export
-sp <- function(stk, eq, stock = FLCore::ssb) {
-  fbar(eq) = FLQuant(seq(0, 1, length.out = 201)) * computeRefpts(eq)["crash", "harvest"]
-  mf = model.frame(FLQuants(eq,
-                            "stock" = function(x) stock(x),
-                            "catch" = function(x) catch(x)), drop = TRUE)
-  dat = with(mf, approx(stock, catch, xout = c(stock(stk))))
-  FLQuant(dat$y, dimnames = dimnames(stock(stk)))
-}
+setMethod("sp", signature(stock = "FLStock", catch = "FLBRP", harvest = "missing"),
+          function(stock, catch, metric = FLCore::ssb, ...) {
+            eq = catch
+            fbar(eq) = FLQuant(seq(0, 1, length.out = 201)) * computeRefpts(eq)["crash", "harvest"]
+            mf = model.frame(FLQuants(eq,
+                                      "stock" = function(x) metric(x),
+                                      "catch" = function(x) FLCore::catch(x)), drop = TRUE)
+            dat = approx(mf$stock, mf$catch, xout = c(metric(stock)))
+            FLQuant(dat$y, dimnames = dimnames(metric(stock)))
+          })
 
 #' Process error from stock and equilibrium production
 #'
@@ -24,7 +30,7 @@ sp <- function(stk, eq, stock = FLCore::ssb) {
 pe <- function(stk, eq, stock = FLCore::ssb) {
   (stock(stk) %-%
      window(stock(stk)[, -1], end = dims(stk)$maxyear + 1) -
-     catch(stk) %+% sp(stk, eq, stock)) %/% stock(stk)
+     catch(stk) %+% sp(stk, eq, metric = stock)) %/% stock(stk)
 }
 
 #' @rdname processError

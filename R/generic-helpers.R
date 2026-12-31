@@ -7,7 +7,7 @@
 #' @return A named numeric vector with elements linf, k, t0
 #' @export
 vonB <- function(stk) {
-  ln <- FLCore::wt2len(FLCore::stock.wt(stk), FLCore::FLPar(a = 0.1, b = 3))
+  ln <- FLife::wt2len(FLCore::stock.wt(stk), FLCore::FLPar(a = 0.1, b = 3))
   ln <- as.data.frame(ln, drop = TRUE)
 
   vbFn <- function(age, linf, k, t0) linf * (1 - exp(-k * (age - t0)))
