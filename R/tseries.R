@@ -124,16 +124,20 @@ setMethod("tseries", signature(object="FLBRP"), function(object){
   rfs=FLCore::FLPar(array(NA,plyr::laply(nms,length),dimnames=nms))
   rfs[,"ssb",]=ssb.obs(object)
   refpts(object)=rfs
-  rtn=FLCore::refptsEB(object)
+  rtn=FLBRP::computeRefpts(object)
   fbar(object)=FLCore::FLQuant(c(rtn[,"harvest"]))
   
-  rtn=plyr::alply(rtn,2,FLCore::FLQuant,dimnames=dimnames(FLCore::ssb.obs(object)))
+  rtn=plyr::alply(rtn,2,FLCore::FLQuant,dimnames=dimnames(ssb.obs(object)))
   names(rtn)=as.character(unlist(attributes(rtn)$split_labels))
   
   rtn$eb =ebiomass.obs(object)
   
-  rtn$spSSB=ssb.obs(object)[,-1]-ssb.obs(object)[,-dim(ssb.obs(object))[2]]+catch.obs(object)[,-dim(ssb.obs(object))[2]]
-  rtn$spEB =ebiomass.obs(object)[,-1]-ebiomass.obs(object)[,-dim(ebiomass.obs(object))[2]]+catch.obs(object)[,-dim(ebiomass.obs(object))[2]]
+  # surplus production in year y is B[y+1]-B[y]+C[y], so label it by y
+  ny=dim(ssb.obs(object))[2]
+  rtn$spSSB=ssb.obs(object)[,-1]-ssb.obs(object)[,-ny]+catch.obs(object)[,-ny]
+  dimnames(rtn$spSSB)$year=dimnames(ssb.obs(object))$year[-ny]
+  rtn$spEB =ebiomass.obs(object)[,-1]-ebiomass.obs(object)[,-ny]+catch.obs(object)[,-ny]
+  dimnames(rtn$spEB)$year=dimnames(ebiomass.obs(object))$year[-ny]
   
   rtn=FLCore::mcf(methods::as(rtn,"FLQuants"))
   
